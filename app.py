@@ -2,8 +2,8 @@ import os,json,hmac,sqlite3,secrets,time
 from datetime import date,datetime
 from pathlib import Path
 from flask import Flask,request,Response,jsonify,session,redirect,render_template_string
-from schema import clean,FAC
-app=Flask(__name__);app.config['MAX_CONTENT_LENGTH']=512000
+from schema import clean,facility_name
+app=Flask(__name__);app.config['MAX_CONTENT_LENGTH']=2097152
 DB=os.environ.get('SNAPSHOT_DB','snapshot39.sqlite3')
 def auth(expected):return bool(expected) and hmac.compare_digest(request.headers.get('Authorization',''),expected)
 app.secret_key=os.environ.get('SESSION_SECRET') or secrets.token_hex(32)
@@ -40,7 +40,7 @@ def ingest():
   d=request.get_json();p=d['period'];assert len(p)==2 and date.fromisoformat(p[0])<=date.fromisoformat(p[1]);assert datetime.fromisoformat(d['updated']).tzinfo
   views={}
   for k,v in d['views'].items():
-   f,t=json.loads(k);assert f in ['']+FAC and t in ['','SE','MRE'];views[json.dumps([f,t],separators=(',',':'))]=clean(v)
+   f,t=json.loads(k);assert (f=='' or facility_name(f)) and t in ['','SE','MRE'];views[json.dumps([f,t],separators=(',',':'))]=clean(v)
   assert views['["",""]']['complete'];body=json.dumps(dict(period=p,updated=d['updated'],views=views),allow_nan=False)
  except (ValueError,TypeError,KeyError,AssertionError,AttributeError):return '',400
  with db() as c:c.execute('INSERT OR REPLACE INTO dashboard VALUES (1,?)',(body,))

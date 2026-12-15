@@ -8,5 +8,7 @@ def num(x):
  raise ValueError('Invalid numeric value')
 def pick(d,keys):return {k:num(d[k]) for k in keys if k in d}
 def groups(d,keys,allowed):return {k:pick(v,keys) for k,v in d.items() if allowed(k)}
+def facility_name(x):
+ return isinstance(x,str) and 0<len(x)<=200 and x==x.strip() and x not in ("Unknown", "__proto__", "constructor", "prototype") and not any(ord(c)<32 or ord(c)==127 for c in x)
 def clean(v):
- return dict(scope='الفترة المنشورة',complete=bool(v['complete']),counts=pick(v['counts'],COUNT),summary=pick(v['summary'],SUMMARY),reporting=[num(x) for x in v['reporting']],rca=[num(x) for x in v['rca']],months=groups(v['months'],COUNT,lambda k:bool(re.fullmatch(r'\d{4}-\d{2}',k))),byFacility=groups(v['byFacility'],COUNT,lambda k:k in FAC),factorSplit=groups(v['factorSplit'],COUNT,lambda k:k in FACT),facilityOptions=[x for x in v['facilityOptions'] if x in FAC],alertCounts=pick(v['alertCounts'],STATUS),kpi36=pick(v['kpi36'],KPI))
+ return dict(scope='الفترة المنشورة',complete=bool(v['complete']),counts=pick(v['counts'],COUNT),summary=pick(v['summary'],SUMMARY),reporting=[num(x) for x in v['reporting']],rca=[num(x) for x in v['rca']],months=groups(v['months'],COUNT,lambda k:bool(re.fullmatch(r'\d{4}-\d{2}',k))),byFacility=groups(v['byFacility'],COUNT,facility_name),factorSplit=groups(v['factorSplit'],COUNT,lambda k:k in FACT),facilityOptions=[x for x in v['facilityOptions'] if facility_name(x)],alertCounts=pick(v['alertCounts'],STATUS),kpi36=pick(v['kpi36'],KPI))
